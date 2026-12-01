@@ -1,11 +1,14 @@
+"""Flask web server for emotion detection using the EmotionDetection package."""
+
 from flask import Flask, render_template, request
 from EmotionDetection import emotion_detector
 
-app = Flask(__name__)
+APP = Flask(__name__)
 
 
-@app.route("/emotionDetector")
+@APP.route("/emotionDetector")
 def sent_analyzer():
+    """Analyze input text via emotion_detector and return formatted emotion scores."""
     text_to_analyze = request.args.get("textToAnalyze")
     response = emotion_detector(text_to_analyze)
 
@@ -16,6 +19,9 @@ def sent_analyzer():
     sadness = response["sadness"]
     dominant_emotion = response["dominant_emotion"]
 
+    if dominant_emotion is None:
+        return "Invalid text! Please try again!"
+
     return (
         f"For the given statement, the system response is "
         f"'anger': {anger}, 'disgust': {disgust}, 'fear': {fear}, "
@@ -24,10 +30,11 @@ def sent_analyzer():
     )
 
 
-@app.route("/")
+@APP.route("/")
 def render_index_page():
+    """Render the main index page."""
     return render_template("index.html")
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    APP.run(host="0.0.0.0", port=5000)
